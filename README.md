@@ -301,7 +301,7 @@ Kyverno or Prometheus/Grafana locally.
    [architecture.md](architecture.md#teardown-make-down) for the order and why.
    ```bash
    make down
-   make verify-clean    # read-only; also runs (warn-only) at the start of make up
+   make verify-clean    # read-only; run it any time to check the account
    ```
 
 ## Local vs. Production Traffic Routing

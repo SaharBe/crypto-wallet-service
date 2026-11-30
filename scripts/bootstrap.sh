@@ -50,23 +50,6 @@ SERVICES=("order-service" "wallet-service" "frontend")
 # missing ones (see scripts/check-ecr-repos.sh for why).
 ./scripts/check-ecr-repos.sh "${SERVICES[@]}"
 
-# Warn-only leak check, before anything is created. After a clean `make
-# down` it finds nothing; anything it does find leaked from an earlier
-# cycle. That's how a VPC + NAT GW that dropped out of Terraform state in
-# July went unnoticed (and billed) for months: nothing ever looked. Not
-# fatal: re-running `make up` on a live stack legitimately finds it all.
-echo -e "\n🔹 Step 0: Checking AWS for leftovers from earlier cycles (make verify-clean, warn-only)..."
-VERIFY_RC=0
-./scripts/verify-clean.sh || VERIFY_RC=$?
-if [ "$VERIFY_RC" -eq 1 ]; then
-  echo "⚠️  AWS already holds resources from this project (listed above). Expected only if a stack"
-  echo "   is already up and you're re-running 'make up'. Otherwise they leaked from an earlier"
-  echo "   cycle: once this run is done, 'make down' will fail on them until they're cleaned up."
-  echo "   Continuing."
-elif [ "$VERIFY_RC" -ne 0 ]; then
-  echo "⚠️  The leftover check itself couldn't run (see above); continuing without it."
-fi
-
 export TF_VAR_vault_token="$VAULT_TOKEN"
 export TF_VAR_db_username="$DB_USERNAME"
 export TF_VAR_db_password="$DB_PASSWORD"

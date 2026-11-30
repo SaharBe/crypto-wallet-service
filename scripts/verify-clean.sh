@@ -4,8 +4,7 @@
 # in AWS (us-east-1, plus global IAM).
 #
 # Runs at the end of `make down` (scripts/teardown.sh), where a non-zero exit
-# makes the teardown fail, and warn-only at the start of `make up`
-# (bootstrap.sh). It also runs standalone.
+# makes the teardown fail, and standalone (`make verify-clean`).
 #
 # Why it exists: `terraform destroy` only knows what is in its state. A
 # VPC + NAT GW + EIP from a 2026-07-01 apply dropped out of state during the

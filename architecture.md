@@ -134,8 +134,8 @@ scheduled for deletion, IAM roles/policies/OIDC. It exits 1 and lists what it
 found, or 2 if a query failed (never a false "clean"). It queries each
 service's own API instead of a tag-wide sweep, because the state bucket and
 lock table also carry `Project=crypto-wallet` and must survive; the default
-VPC is excluded. `make up` runs it warn-only first, so a leak shows up on
-the next cycle instead of months later.
+VPC is excluded. It also runs standalone (`make verify-clean`) to check the
+account at any time; `make up` doesn't run it, to keep bring-up fast.
 
 ## 4. Delivery layer: ArgoCD GitOps
 

@@ -1,18 +1,22 @@
-# Postgres and Kafka currently run with no PersistentVolumeClaim at all —
-# their data lives in the pod's ephemeral container filesystem. Fixing that
-# needs a working block-storage provisioner: this cluster runs EKS 1.31,
-# where Kubernetes' legacy in-tree `kubernetes.io/aws-ebs` provisioner
-# (which the cluster's existing, untracked `gp2` StorageClass still points
-# at) was removed outright back in 1.23 — confirmed live via
-# `kubectl get csidrivers` showing no `ebs.csi.aws.com` and no
-# ebs-csi-controller pod in kube-system. A PVC against that StorageClass
-# would sit Pending forever.
+# Postgres (k8s/components/postgres.yaml) and Kafka (k8s/apps/kafka-app.yaml)
+# keep their data on PVCs against the `gp3` StorageClass
+# (k8s/apps/ebs-storageclass.yaml), whose provisioner is `ebs.csi.aws.com`.
+# Kubernetes removed the legacy in-tree `kubernetes.io/aws-ebs` provisioner
+# in 1.23, so without the EBS CSI driver nothing can create those volumes and
+# the PVCs sit Pending forever.
 #
-# module.eks defaults `enable_irsa = true` (unchanged here), so the IAM OIDC
-# provider for this cluster already exists (confirmed live via
-# `aws iam list-open-id-connect-providers`) — this file only adds the IRSA
-# role the EBS CSI driver's ServiceAccount needs to call the EC2/EBS API,
-# and registers the driver itself as an EKS addon on module.eks.
+# This file holds the IRSA role the driver's ServiceAccount
+# (kube-system/ebs-csi-controller-sa) assumes to call the EC2/EBS API. The
+# driver itself is registered as an EKS addon in eks.tf (cluster_addons),
+# which passes it this role's ARN. module.eks defaults `enable_irsa = true`,
+# so the cluster's IAM OIDC provider that the trust policy below federates
+# with is created by the module.
+#
+# Why this isn't a dependency cycle even though the role reads module.eks
+# outputs and module.eks reads the role's ARN: Terraform builds its graph
+# from individual resources, not whole modules. The role depends only on the
+# OIDC provider inside the module; the addon depends on the role. Order:
+# cluster -> OIDC provider -> this role -> aws-ebs-csi-driver addon.
 
 data "aws_iam_policy_document" "ebs_csi_driver_assume_role" {
   statement {

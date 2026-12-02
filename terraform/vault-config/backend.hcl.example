@@ -2,4 +2,6 @@
 # `terraform -chdir=../state-backend output`.
 bucket         = "crypto-wallet-tfstate-<account-id>"
 region         = "us-east-1"
+# Transitional: locking is S3-native (use_lockfile in backend.tf). Keeping the
+# DynamoDB table here as well makes Terraform hold both locks until it's retired.
 dynamodb_table = "crypto-wallet-tfstate-lock"

@@ -4,6 +4,6 @@ output "bucket_name" {
 }
 
 output "dynamodb_table_name" {
-  description = "DynamoDB table used for state locking. Copy into backend.hcl as `dynamodb_table`."
+  description = "Legacy DynamoDB lock table, held alongside S3-native locking during the transition. Copy into backend.hcl as `dynamodb_table`."
   value       = aws_dynamodb_table.lock.name
 }

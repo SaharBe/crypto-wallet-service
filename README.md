@@ -105,7 +105,7 @@ them. [architecture.md](architecture.md) covers the full breakdown.
 
 | Area | Technology | Role in the platform |
 |---|---|---|
-| Cloud & IaC | **AWS EKS 1.35**, VPC, ECR, EBS CSI · **Terraform** | 3× `t3.medium` managed node group in private subnets. Remote state in S3 with a DynamoDB lock table (`terraform/state-backend`) |
+| Cloud & IaC | **AWS EKS 1.35**, VPC, ECR, EBS CSI · **Terraform** | 3× `t3.medium` managed node group in private subnets. Remote state in S3 with S3-native locking (`use_lockfile`); the legacy DynamoDB lock table is kept during the transition (`terraform/state-backend`) |
 | Orchestration | **Kubernetes**, **Kustomize** | Base manifests in `k8s/components`, plus a CI overlay for Kind |
 | GitOps | **ArgoCD** (App-of-Apps + ApplicationSet) | Continuous reconciliation from `main` with `selfHeal` + `prune` |
 | Secrets | **HashiCorp Vault** + **External Secrets Operator** | Vault KV v2 with Kubernetes auth and one scoped role per consumer, configured by Terraform (`terraform/vault-config`) |
@@ -649,8 +649,9 @@ Running agents in-cluster is on the
   `backend.hcl`, Terraform state and the bootstrap repo Secret are all
   ignored. Only `.example` templates are tracked.
 - **Remote, encrypted Terraform state.** State lives in an S3 bucket with
-  versioning, encryption and blocked public access, with a DynamoDB lock
-  table.
+  versioning, encryption and blocked public access. Locking is S3-native
+  (`use_lockfile`, Terraform 1.10+); a legacy DynamoDB lock table is still
+  held alongside it until it's retired.
 - **Admission control.** Kyverno runs in Enforce mode, and every
   `kubeconform` and `helm template` check runs on each PR.
 - **Non-root, unprivileged containers.** Every app container, Postgres and

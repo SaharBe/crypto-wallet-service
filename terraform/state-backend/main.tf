@@ -6,7 +6,7 @@
 # every other root (infra/, vault-config/).
 
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.10.0" # use_lockfile (S3-native state locking) needs 1.10+
 
   required_providers {
     aws = {
@@ -69,6 +69,10 @@ resource "aws_s3_bucket_public_access_block" "state" {
   restrict_public_buckets = true
 }
 
+# Transitional: infra/ and vault-config/ now lock natively in S3
+# (use_lockfile in their backend.tf) and hold this lock only as well while
+# backend.hcl still names it. Remove it, its output and the backend.hcl
+# entries in a follow-up once every workstation has re-initialised.
 resource "aws_dynamodb_table" "lock" {
   name         = "${var.project_name}-tfstate-lock"
   billing_mode = "PAY_PER_REQUEST"

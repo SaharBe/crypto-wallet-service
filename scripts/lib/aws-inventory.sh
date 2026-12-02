@@ -23,10 +23,10 @@
 #   - eks:cluster-name = <cluster> (instances EKS launches for node groups)
 #
 # Deliberately NOT a generic "everything tagged Project=crypto-wallet" sweep
-# through the Resource Groups Tagging API: the Terraform state bucket and lock
-# table (terraform/state-backend) carry Project=crypto-wallet too and must
+# through the Resource Groups Tagging API: the Terraform state bucket
+# (terraform/state-backend) carries Project=crypto-wallet too and must
 # survive `make down`. Each check below queries one service's own API, and
-# S3/DynamoDB are never queried, so they're excluded by construction. The
+# S3 is never queried, so the bucket is excluded by construction. The
 # default VPC is excluded by an is-default=false filter. Resources from other
 # projects in the account (an Elastic Beanstalk environment, wikijs-vpc, ...)
 # carry none of these tags, so they never match.

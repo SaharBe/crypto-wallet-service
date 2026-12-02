@@ -105,7 +105,7 @@ them. [architecture.md](architecture.md) covers the full breakdown.
 
 | Area | Technology | Role in the platform |
 |---|---|---|
-| Cloud & IaC | **AWS EKS 1.35**, VPC, ECR, EBS CSI · **Terraform** | 3× `t3.medium` managed node group in private subnets. Remote state in S3 with S3-native locking (`use_lockfile`); the legacy DynamoDB lock table is kept during the transition (`terraform/state-backend`) |
+| Cloud & IaC | **AWS EKS 1.35**, VPC, ECR, EBS CSI · **Terraform** | 3× `t3.medium` managed node group in private subnets. Remote state in S3 with S3-native locking (`use_lockfile`, `terraform/state-backend`) |
 | Orchestration | **Kubernetes**, **Kustomize** | Base manifests in `k8s/components`, plus a CI overlay for Kind |
 | GitOps | **ArgoCD** (App-of-Apps + ApplicationSet) | Continuous reconciliation from `main` with `selfHeal` + `prune` |
 | Secrets | **HashiCorp Vault** + **External Secrets Operator** | Vault KV v2 with Kubernetes auth and one scoped role per consumer, configured by Terraform (`terraform/vault-config`) |
@@ -135,7 +135,7 @@ them. [architecture.md](architecture.md) covers the full breakdown.
 │   ├── overlays/ci/          # Kind overlay used by the PR performance gate
 │   └── bootstrap-secrets/    # Template for the one imperatively-seeded repo credential
 ├── terraform/
-│   ├── state-backend/        # S3 + DynamoDB remote state (run first)
+│   ├── state-backend/        # S3 remote-state bucket (run first)
 │   ├── infra/                # VPC, EKS, ECR, EBS CSI driver
 │   ├── vault-config/         # Vault auth, policies, roles, KV secrets
 │   └── modules/vault-config/ # Reusable "one consumer = one role + policy + secret" module
@@ -239,7 +239,7 @@ Kyverno or Prometheus/Grafana locally.
    ```bash
    terraform -chdir=terraform/state-backend init
    terraform -chdir=terraform/state-backend apply
-   terraform -chdir=terraform/state-backend output   # bucket + lock table names
+   terraform -chdir=terraform/state-backend output   # bucket name
    ```
    Copy `terraform/infra/backend.hcl.example` and
    `terraform/vault-config/backend.hcl.example` to `backend.hcl` in the
@@ -296,7 +296,7 @@ Kyverno or Prometheus/Grafana locally.
    confirmation prompt. It deletes the ArgoCD apps, the Kubernetes-created
    load balancers and PVC volumes, then runs `terraform destroy`, and finally
    `make verify-clean`, which fails if anything tagged for the project is
-   still in AWS. Only the Terraform state bucket and lock table are kept.
+   still in AWS. Only the Terraform state bucket is kept.
    It is safe to re-run after a failure. See
    [architecture.md](architecture.md#teardown-make-down) for the order and why.
    ```bash
@@ -650,8 +650,7 @@ Running agents in-cluster is on the
   ignored. Only `.example` templates are tracked.
 - **Remote, encrypted Terraform state.** State lives in an S3 bucket with
   versioning, encryption and blocked public access. Locking is S3-native
-  (`use_lockfile`, Terraform 1.10+); a legacy DynamoDB lock table is still
-  held alongside it until it's retired.
+  (`use_lockfile`, Terraform 1.10+), so no separate lock table is needed.
 - **Admission control.** Kyverno runs in Enforce mode, and every
   `kubeconform` and `helm template` check runs on each PR.
 - **Non-root, unprivileged containers.** Every app container, Postgres and

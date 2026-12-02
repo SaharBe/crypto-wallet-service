@@ -42,7 +42,7 @@ flowchart TB
 
     subgraph AWS["AWS (us-east-1)"]
         ECR["ECR<br/>wallet / order / frontend"]
-        S3["S3 + DynamoDB<br/>Terraform remote state"]
+        S3["S3<br/>Terraform remote state + lock"]
         subgraph EKS["EKS 1.35 · 3× t3.medium (private subnets)"]
             ARGO["ArgoCD<br/>root-application"]
             KYV["Kyverno"]
@@ -81,7 +81,7 @@ lifecycle.
 
 | Root module | Provisions | State |
 |---|---|---|
-| `terraform/state-backend` | S3 bucket (versioned, SSE-encrypted, public access blocked; state locking is S3-native via `use_lockfile`) and the legacy DynamoDB lock table, kept during the transition | Local (bootstrap chicken-and-egg) |
+| `terraform/state-backend` | S3 bucket (versioned, SSE-encrypted, public access blocked); state locking is S3-native via `use_lockfile` | Local (bootstrap chicken-and-egg) |
 | `terraform/infra` | VPC (public and private subnets, NAT), **EKS 1.35** with a managed node group (`t3.medium`, min 1, desired 3, max 3) in private subnets, ECR repos (scan on push; the only place they're created), **EBS CSI driver** as an EKS add-on with an IRSA role, **VPC CNI** as a managed EKS add-on with `enableNetworkPolicy: "true"` | S3 remote backend |
 | `terraform/vault-config` | Vault Kubernetes auth backend, KV v2 mount, and one **policy + role + secret** per consumer through `terraform/modules/vault-config` | S3 remote backend |
 
@@ -132,8 +132,8 @@ cluster's tags: EKS, EC2, EBS, ELB/ALB/NLB, NAT, EIPs, non-default VPCs and
 their ENIs/SGs, launch templates, ECR, EKS log groups, KMS keys not yet
 scheduled for deletion, IAM roles/policies/OIDC. It exits 1 and lists what it
 found, or 2 if a query failed (never a false "clean"). It queries each
-service's own API instead of a tag-wide sweep, because the state bucket and
-lock table also carry `Project=crypto-wallet` and must survive; the default
+service's own API instead of a tag-wide sweep, because the state bucket
+also carries `Project=crypto-wallet` and must survive; the default
 VPC is excluded. It also runs standalone (`make verify-clean`) to check the
 account at any time; `make up` doesn't run it, to keep bring-up fast.
 

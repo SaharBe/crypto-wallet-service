@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # make down: tear down everything `make up` created, then prove it with
-# `make verify-clean`. Only the Terraform state bucket and lock table remain.
+# `make verify-clean`. Only the Terraform state bucket remains.
 #
 # Why not just `terraform destroy`: Kubernetes creates AWS resources that
 # Terraform never sees. PVCs get EBS volumes from the EBS CSI driver, and
@@ -378,6 +378,6 @@ echo -e "\n🔹 Step 6: Verifying nothing is left in AWS..."
 
 DURATION=$((SECONDS - START_TIME))
 echo -e "\n=================================================="
-echo "✅ make down complete: AWS is clean (state bucket and lock table kept)."
+echo "✅ make down complete: AWS is clean (state bucket kept)."
 echo "⏱️  Total time: $((DURATION / 60))m $((DURATION % 60))s"
 echo "=================================================="

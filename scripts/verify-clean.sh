@@ -16,7 +16,7 @@
 # Exit codes: 0 = clean, 1 = leftovers found (listed), 2 = the check itself
 # could not complete (credentials, throttling, ...); a 2 is NOT a clean result.
 #
-# What "ours" means and what is excluded (state bucket, lock table, default
+# What "ours" means and what is excluded (state bucket, default
 # VPC, other projects) is documented in scripts/lib/aws-inventory.sh.
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
@@ -47,7 +47,7 @@ fi
 aws sts get-caller-identity --query Account --output text >/dev/null
 
 echo "🔎 Checking ${AWS_REGION} (and global IAM) for anything left from cluster '${CLUSTER_NAME}' / Project in {${PROJECT_TAG_VALUES}}..."
-echo "   Excluded by design: the default VPC, the Terraform state S3 bucket and DynamoDB lock table."
+echo "   Excluded by design: the default VPC, and the Terraform state S3 bucket."
 
 LEFTOVERS=0
 check() {

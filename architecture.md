@@ -81,7 +81,7 @@ lifecycle.
 
 | Root module | Provisions | State |
 |---|---|---|
-| `terraform/state-backend` | S3 bucket (versioned, SSE-encrypted, public access blocked) and DynamoDB lock table | Local (bootstrap chicken-and-egg) |
+| `terraform/state-backend` | S3 bucket (versioned, SSE-encrypted, public access blocked; state locking is S3-native via `use_lockfile`) and the legacy DynamoDB lock table, kept during the transition | Local (bootstrap chicken-and-egg) |
 | `terraform/infra` | VPC (public and private subnets, NAT), **EKS 1.35** with a managed node group (`t3.medium`, min 1, desired 3, max 3) in private subnets, ECR repos (scan on push; the only place they're created), **EBS CSI driver** as an EKS add-on with an IRSA role, **VPC CNI** as a managed EKS add-on with `enableNetworkPolicy: "true"` | S3 remote backend |
 | `terraform/vault-config` | Vault Kubernetes auth backend, KV v2 mount, and one **policy + role + secret** per consumer through `terraform/modules/vault-config` | S3 remote backend |
 

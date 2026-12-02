@@ -5,7 +5,7 @@ variable "region" {
 }
 
 variable "project_name" {
-  description = "Prefix used for the state bucket and lock table names."
+  description = "Prefix used for the state bucket name."
   type        = string
   default     = "crypto-wallet"
 }

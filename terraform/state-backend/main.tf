@@ -68,23 +68,3 @@ resource "aws_s3_bucket_public_access_block" "state" {
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
-
-# Transitional: infra/ and vault-config/ now lock natively in S3
-# (use_lockfile in their backend.tf) and hold this lock only as well while
-# backend.hcl still names it. Remove it, its output and the backend.hcl
-# entries in a follow-up once every workstation has re-initialised.
-resource "aws_dynamodb_table" "lock" {
-  name         = "${var.project_name}-tfstate-lock"
-  billing_mode = "PAY_PER_REQUEST"
-  hash_key     = "LockID"
-
-  attribute {
-    name = "LockID"
-    type = "S"
-  }
-
-  tags = {
-    Project   = var.project_name
-    ManagedBy = "Terraform"
-  }
-}
